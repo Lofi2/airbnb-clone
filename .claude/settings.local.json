@@ -1,0 +1,15 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(mongosh \"mongodb://127.0.0.1:27017\" --quiet --eval \"db.runCommand\\({ ping: 1 }\\)\")",
+      "Bash(npm install *)",
+      "Bash(npm create *)",
+      "Bash(node src/server.js)",
+      "Bash(echo \"started pid $!\")",
+      "Read(//tmp/**)",
+      "Bash(npm test *)",
+      "mcp__Claude_Preview__preview_start",
+      "Bash(git --version)"
+    ]
+  }
+}

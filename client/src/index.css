@@ -1,0 +1,68 @@
+/* Inter — substitute for Airbnb Cereal VF (see design.md) */
+@import '@fontsource/inter/400.css';
+@import '@fontsource/inter/500.css';
+@import '@fontsource/inter/600.css';
+@import '@fontsource/inter/700.css';
+
+/* Leaflet base styles — required for the listing maps to render (see decisions/0010) */
+@import 'leaflet/dist/leaflet.css';
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html {
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+  }
+
+  body {
+    @apply bg-canvas text-ink font-sans;
+    margin: 0;
+  }
+}
+
+@layer components {
+  /* Primary CTA — Rausch fill, white text, 8px radius (design.md button-primary) */
+  .btn-primary {
+    @apply inline-flex h-12 items-center justify-center rounded-sm bg-primary px-6 text-base font-medium text-on-primary transition-colors;
+  }
+  .btn-primary:hover {
+    @apply bg-primary-active;
+  }
+  .btn-primary:disabled {
+    @apply cursor-not-allowed bg-primary-disabled;
+  }
+
+  /* Secondary — white fill, ink text, 1px ink outline */
+  .btn-secondary {
+    @apply inline-flex h-12 items-center justify-center rounded-sm border border-ink bg-canvas px-6 text-base font-medium text-ink transition-colors;
+  }
+  .btn-secondary:hover {
+    @apply bg-surface-soft;
+  }
+
+  /* Tertiary text button */
+  .btn-tertiary {
+    @apply inline-flex items-center justify-center text-base font-medium text-ink underline-offset-2 hover:underline;
+  }
+
+  /* Stacked text input (design.md text-input) */
+  .field-input {
+    @apply h-14 w-full rounded-sm border border-hairline bg-canvas px-3.5 py-3 text-base text-ink placeholder:text-muted focus:border-2 focus:border-ink focus:outline-none;
+  }
+  .field-label {
+    @apply mb-1 block text-caption text-muted;
+  }
+  /* Invalid field state — red outline kept on focus too (see inline validation) */
+  .field-input-error {
+    @apply border-error focus:border-error;
+  }
+}
+
+/* Keep Leaflet map panes/controls below sticky app chrome (navbar, reservation rail) */
+.leaflet-container {
+  @apply z-0;
+}

@@ -80,3 +80,4 @@ Responsive convention (matches the `design.md` breakpoint table): components col
 - **Progress** is tracked in `tasks.md` (milestones M0–M7).
 - **Phase 2 is payments** (Stripe test-mode), deliberately deferred — see `decisions/0007`. The `Booking` model already has `totalPrice` + `status` to accommodate it.
 - Listing images are **URLs only** (`images: [String]`) — there is no file upload (`decisions/0004`).
+- **Version control:** the repo is on the `main` branch with remote `origin` at `https://github.com/Lofi2/airbnb-clone`. `server/.env`, `node_modules/`, and build output are gitignored — never commit secrets. Push over HTTPS requires the user's own GitHub auth (no `gh` CLI installed).

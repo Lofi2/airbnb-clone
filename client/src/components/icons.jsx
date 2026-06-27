@@ -9,6 +9,15 @@ export function SearchIcon({ className = 'h-4 w-4' }) {
   )
 }
 
+export function CloseIcon({ className = 'h-4 w-4' }) {
+  return (
+    <svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3">
+      <line x1="6" y1="6" x2="18" y2="18" strokeLinecap="round" />
+      <line x1="18" y1="6" x2="6" y2="18" strokeLinecap="round" />
+    </svg>
+  )
+}
+
 export function StarIcon({ className = 'h-3.5 w-3.5', filled = true }) {
   return (
     <svg className={className} viewBox="0 0 24 24" fill={filled ? 'currentColor' : 'none'} stroke="currentColor" strokeWidth="1.5">

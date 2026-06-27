@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { SearchIcon } from './icons'
+import { SearchIcon, CloseIcon } from './icons'
 import { useDestinations } from '../hooks/useListings'
 
 /**
@@ -43,6 +43,20 @@ export default function SearchBar({ onSearch, initial = {} }) {
   const pick = (d) => {
     setDestination(d.city)
     run(d.city)
+  }
+
+  // True once the user has anything entered/applied — drives the clear (✕) button.
+  const hasQuery = Boolean(destination || checkIn || checkOut || guests)
+
+  // Wipe every field and reset the page to the full listing (onSearch with no
+  // filters → Home shows all listings again).
+  const clear = () => {
+    setDestination('')
+    setCheckIn('')
+    setCheckOut('')
+    setGuests('')
+    setOpen(false)
+    onSearch({ destination: '', checkIn: '', checkOut: '', guests: '' })
   }
 
   return (
@@ -121,10 +135,23 @@ export default function SearchBar({ onSearch, initial = {} }) {
         />
       </Segment>
 
+      {/* Clear (✕): appears once there's a query; resets to the full listing. */}
+      {hasQuery && (
+        <button
+          type="button"
+          onClick={clear}
+          aria-label="Clear search"
+          className="flex h-12 w-full shrink-0 items-center justify-center gap-2 rounded-full border border-hairline px-4 text-button-md text-ink transition-colors hover:bg-surface-soft tablet:ml-2 tablet:w-12 tablet:px-0"
+        >
+          <CloseIcon className="h-4 w-4" />
+          <span className="tablet:hidden">Clear search</span>
+        </button>
+      )}
+
       <button
         type="submit"
         aria-label="Search"
-        className="flex h-12 shrink-0 items-center justify-center gap-2 rounded-full bg-primary px-4 text-button-md text-on-primary transition-colors hover:bg-primary-active tablet:ml-2 tablet:w-12 tablet:px-0"
+        className="flex h-12 w-full shrink-0 items-center justify-center gap-2 rounded-full bg-primary px-4 text-button-md text-on-primary transition-colors hover:bg-primary-active tablet:ml-2 tablet:w-12 tablet:px-0"
       >
         <SearchIcon className="h-4 w-4" />
         <span className="tablet:hidden">Search</span>

@@ -62,6 +62,77 @@ describe('Reviews', () => {
     expect(res.status).toBe(400);
   });
 
+  test('lets the author edit their review and recomputes aggregates', async () => {
+    const { agent: host } = await makeUser(app);
+    const listing = await makeListing(host);
+    const { agent: reviewer } = await makeUser(app);
+
+    const created = await reviewer
+      .post(`/api/listings/${listing._id}/reviews`)
+      .send({ rating: 5, comment: 'Initial impression.' });
+    const reviewId = created.body.review._id;
+
+    const upd = await reviewer
+      .put(`/api/reviews/${reviewId}`)
+      .send({ rating: 2, comment: 'Changed my mind after a second night.' });
+    expect(upd.status).toBe(200);
+    expect(upd.body.review.rating).toBe(2);
+    expect(upd.body.review.comment).toBe('Changed my mind after a second night.');
+
+    const got = await request(app).get(`/api/listings/${listing._id}`);
+    expect(got.body.listing.avgRating).toBe(2);
+    expect(got.body.listing.reviewCount).toBe(1);
+  });
+
+  test('requires auth to edit a review', async () => {
+    const { agent: host } = await makeUser(app);
+    const listing = await makeListing(host);
+    const { agent: reviewer } = await makeUser(app);
+
+    const created = await reviewer
+      .post(`/api/listings/${listing._id}/reviews`)
+      .send({ rating: 5, comment: 'Owner review.' });
+    const reviewId = created.body.review._id;
+
+    const res = await request(app)
+      .put(`/api/reviews/${reviewId}`)
+      .send({ rating: 1, comment: 'Anonymous edit.' });
+    expect(res.status).toBe(401);
+  });
+
+  test('forbids editing a review you do not own', async () => {
+    const { agent: host } = await makeUser(app);
+    const listing = await makeListing(host);
+    const { agent: reviewer } = await makeUser(app);
+    const { agent: other } = await makeUser(app);
+
+    const created = await reviewer
+      .post(`/api/listings/${listing._id}/reviews`)
+      .send({ rating: 5, comment: 'Owner review.' });
+    const reviewId = created.body.review._id;
+
+    const upd = await other
+      .put(`/api/reviews/${reviewId}`)
+      .send({ rating: 1, comment: 'Tampering attempt.' });
+    expect(upd.status).toBe(403);
+  });
+
+  test('validates rating range on edit', async () => {
+    const { agent: host } = await makeUser(app);
+    const listing = await makeListing(host);
+    const { agent: reviewer } = await makeUser(app);
+
+    const created = await reviewer
+      .post(`/api/listings/${listing._id}/reviews`)
+      .send({ rating: 5, comment: 'Will try to break the edit.' });
+    const reviewId = created.body.review._id;
+
+    const upd = await reviewer
+      .put(`/api/reviews/${reviewId}`)
+      .send({ rating: 0, comment: 'Out of range.' });
+    expect(upd.status).toBe(400);
+  });
+
   test('lets the author delete and recomputes aggregates', async () => {
     const { agent: host } = await makeUser(app);
     const listing = await makeListing(host);

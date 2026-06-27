@@ -31,6 +31,21 @@ export const createReview = asyncHandler(async (req, res) => {
   res.status(201).json({ review });
 });
 
+// PUT /api/reviews/:id (author) — edit the rating and/or comment
+export const updateReview = asyncHandler(async (req, res) => {
+  const review = await Review.findById(req.params.id);
+  if (!review) throw notFound('Review not found');
+  if (!review.author.equals(req.user._id)) throw forbidden('You cannot edit this review');
+
+  review.rating = req.body.rating;
+  review.comment = req.body.comment;
+  await review.save();
+
+  await recomputeListingRating(review.listing);
+  await review.populate('author', 'name avatarUrl');
+  res.json({ review });
+});
+
 // DELETE /api/reviews/:id (author)
 export const deleteReview = asyncHandler(async (req, res) => {
   const review = await Review.findById(req.params.id);
